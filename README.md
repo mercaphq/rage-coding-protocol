@@ -6,7 +6,7 @@
 
 Yelling *"FIX IT OR YOU'RE FIRED"* at an AI swarm feels great — until three agents collide in the same repo, torch your token allowance, delete their own tests, and insist *"All fixed! ✨"*
 
-This is a free skill + prompt kit for turning chaotic **rage-prompting** into software that ships. Keep the ruthless boss energy — just put a fence around the agents so they can't wreck your project or your bill. No framework, no lock-in.
+This is a free skill + prompt kit for turning chaotic **rage-prompting** into software that ships. Keep the ruthless boss energy — just put a fence around the agents so you can catch them before they wreck your project or your bill. No framework, no lock-in.
 
 ## How to Use It (Right Now)
 
@@ -77,14 +77,13 @@ git diff
 Clear `$saved` / `saved` first, record the previous top stash SHA, verify `git stash push` exits `0`, and assign `$saved` / `saved` **only** if a genuinely new stash was created. Note: `git stash` does **not** cover untracked ignored files or commits already made (`"${base}..HEAD"`).
 
 ```powershell
-# PowerShell — Save and verify a NEW stash
+# PowerShell — Save and verify a NEW stash (safe to paste line by line)
 $saved = $null
 $before = git rev-parse --verify -q 'stash@{0}'
 git stash push --include-untracked -m "ai-spiral"
-if ($LASTEXITCODE -ne 0) { throw "git stash push failed; stop and inspect." }
+$pushed = $LASTEXITCODE
 $candidate = git rev-parse --verify -q 'stash@{0}'
-if (-not $candidate -or $candidate -eq $before) { throw "No new stash was created; stop and inspect." }
-$saved = $candidate
+if ($pushed -eq 0 -and $candidate -and $candidate -ne $before) { $saved = $candidate; "Saved stash $saved" } else { Write-Error "No new stash was created; stop and inspect." }
 ```
 
 ```bash
@@ -102,8 +101,7 @@ Avoid bare `git stash pop` or applying an unassigned variable. Never run `git re
 
 ```powershell
 # PowerShell
-if (-not $saved) { throw "Assign saved stash SHA first." }
-git stash apply "$saved"
+if ($saved) { git stash apply "$saved" } else { Write-Error "Assign saved stash SHA first." }
 ```
 
 ```bash
