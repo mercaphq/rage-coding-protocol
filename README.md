@@ -44,56 +44,88 @@ If you are unsure, say "unknown" instead of guessing.
 <summary><strong>Safe Git Baseline, 5-Surface Audit & Stash Recovery Commands (PowerShell + Bash)</strong></summary>
 
 ### Before You Start
-Check `git status -s -uall` and confirm sensitive files (like `.env`) are **not tracked** (`git ls-files .env` empty) and listed in `.gitignore` (adding an already-tracked file to `.gitignore` does not untrack or protect it). Stage reviewed paths individually (avoid blind `git add -A`), inspect `git diff --cached`, commit, and save your starting commit SHA:
+Check `git status -s -uall` and confirm sensitive files (like `.env`) are **not tracked** (`git ls-files .env` empty) and listed in `.gitignore` (adding an already-tracked file to `.gitignore` does not untrack or protect it). Run staging, inspection, and committing as **three separate steps** — stop if staging fails before inspecting or committing:
 
 ```bash
+# Step 1: stage reviewed paths individually (avoid blind git add -A)
 git add src/app.ts tests/app.test.ts
+```
+
+```bash
+# Step 2: inspect what is actually staged
 git diff --cached
+```
+
+```bash
+# Step 3: commit only after Step 1 succeeded and Step 2 looks right
 git commit -m "known good"
 ```
 
+Then save your verified starting commit SHA (stop if it fails):
+
 ```powershell
-# PowerShell — save starting commit SHA (stop if it fails)
+# PowerShell — save starting commit SHA
 $base = git rev-parse --verify HEAD
 ```
 
 ```bash
-# Bash — save starting commit SHA (stop if it fails)
+# Bash — save starting commit SHA
 base=$(git rev-parse --verify HEAD)
 ```
 
 ### Audit All 5 Change Surfaces
-Restore `$base` / `base` in your shell and check committed, staged, unstaged, and nested untracked changes separately (read every `??` file; untracked ignored files never appear here, whereas already-tracked files remain visible):
-
-```bash
-git status -s -uall
-git log --oneline --name-status "${base}..HEAD" --
-git diff "$base" HEAD --
-git diff --cached
-git diff
-```
-
-### Save a Verified Backup (Fail-Closed)
-Clear `$saved` / `saved` first, record the previous top stash SHA, verify `git stash push` exits `0`, and assign `$saved` / `saved` **only** if a genuinely new stash was created. Note: `git stash` does **not** cover untracked ignored files or commits already made (`"${base}..HEAD"`).
+Restore `$base` / `base` in your shell and **validate it as a nonempty commit SHA** before auditing committed, staged, unstaged, and nested untracked changes separately (an unset base silently omits committed changes in `git log ..HEAD`). Read every `??` file; untracked ignored files never appear here, whereas already-tracked files remain visible:
 
 ```powershell
-# PowerShell — Save and verify a NEW stash (safe to paste line by line)
-$saved = $null
-$before = git rev-parse --verify -q 'stash@{0}'
-git stash push --include-untracked -m "ai-spiral"
-$pushed = $LASTEXITCODE
-$candidate = git rev-parse --verify -q 'stash@{0}'
-if ($pushed -eq 0 -and $candidate -and $candidate -ne $before) { $saved = $candidate; "Saved stash $saved" } else { Write-Error "No new stash was created; stop and inspect." }
+# PowerShell — validate $base before auditing all 5 surfaces
+if (-not $base) { Write-Error 'Set $base to your recorded commit SHA first.' } else { $baseOk = git rev-parse --verify -q ($base + '^{commit}'); if ($LASTEXITCODE -ne 0 -or -not $baseOk) { Write-Error 'Invalid $base commit SHA; stop and inspect.' } else { git status -s -uall; git log --oneline --name-status ($baseOk + '..HEAD') --; git diff $baseOk HEAD --; git diff --cached; git diff } }
 ```
 
 ```bash
-# Bash — Save and verify a NEW stash
-unset saved
-before=$(git rev-parse --verify -q 'stash@{0}' || true)
-git stash push --include-untracked -m "ai-spiral" &&
-candidate=$(git rev-parse --verify -q 'stash@{0}' || true) &&
+# Bash — validate base before auditing all 5 surfaces
+if [ -z "$base" ] || ! base_ok=$(git rev-parse --verify -q "${base}^{commit}") || [ -z "$base_ok" ]; then
+  echo "Set base to a valid recorded commit SHA first." >&2; false
+else
+  git status -s -uall
+  git log --oneline --name-status "${base_ok}..HEAD" --
+  git diff "$base_ok" HEAD --
+  git diff --cached
+  git diff
+fi
+```
+
+### Save a Verified Backup (Fail-Closed & Worktree-Safe)
+Git shares `refs/stash` across worktrees. Clear `$saved` / `saved` first, distinguish a missing `refs/stash` (`git show-ref` exit `1` inside a valid repo) from a lookup error, tag this attempt with a unique marker (`$mark` / `mark`), verify `git stash push` exits `0`, and assign `$saved` / `saved` **only** when `stash@{0}` is nonempty, differs from `$before` / `before`, and its commit subject ends with `": $mark"`. Note: `git stash` does **not** cover untracked ignored files or commits already made (`"${base}..HEAD"`).
+
+```powershell
+# PowerShell — Save and verify a NEW stash for this attempt (safe to paste line by line)
+$saved = $null; $before = $null; $lookupOk = $false; $pushed = 1; $candidate = $null; $candOk = $false; $msgOk = $false; $candMsg = $null
+$mark = "ai-spiral-" + [guid]::NewGuid().ToString("N")
+git show-ref --verify --quiet refs/stash
+$refRc = $LASTEXITCODE
+if ($refRc -eq 0) { $before = git rev-parse --verify -q 'stash@{0}'; $lookupOk = ($LASTEXITCODE -eq 0 -and [bool]$before) } elseif ($refRc -eq 1) { git rev-parse --verify -q HEAD | Out-Null; $lookupOk = ($LASTEXITCODE -eq 0) }
+if ($lookupOk) { git stash push --include-untracked -m "$mark"; $pushed = $LASTEXITCODE; if ($pushed -eq 0) { $candidate = git rev-parse --verify -q 'stash@{0}'; $candOk = ($LASTEXITCODE -eq 0 -and [bool]$candidate); if ($candOk) { $candMsg = git show -s --format=%s "$candidate"; $msgOk = ($LASTEXITCODE -eq 0) } } }
+if ($lookupOk -and $pushed -eq 0 -and $candOk -and $msgOk -and $candidate -ne $before -and $candMsg -and $candMsg.EndsWith(": $mark")) { $saved = $candidate; "Saved stash $saved" } else { Write-Error "No verified stash was created for this attempt; stop and inspect." }
+```
+
+```bash
+# Bash — Save and verify a NEW stash for this attempt
+unset saved before candidate cand_msg
+mark="ai-spiral-$(date -u +%Y%m%dT%H%M%SZ)-$$-$RANDOM"
+ref_rc=0; git show-ref --verify --quiet refs/stash || ref_rc=$?
+if [ "$ref_rc" -eq 0 ]; then
+  before=$(git rev-parse --verify -q 'stash@{0}') && test -n "$before"
+elif [ "$ref_rc" -eq 1 ]; then
+  git rev-parse --verify -q HEAD >/dev/null && before=""
+else
+  false
+fi &&
+git stash push --include-untracked -m "$mark" &&
+candidate=$(git rev-parse --verify -q 'stash@{0}') &&
 test -n "$candidate" && test "$candidate" != "$before" &&
-saved="$candidate" || { echo "No new stash was created; stop and inspect." >&2; false; }
+cand_msg=$(git show -s --format=%s "$candidate") &&
+case "$cand_msg" in *": $mark") true ;; *) false ;; esac &&
+saved="$candidate" && echo "Saved stash $saved" || { echo "No verified stash was created for this attempt; stop and inspect." >&2; false; }
 ```
 
 ### Restore Later (Separate Step — Retains Backup)
@@ -106,7 +138,7 @@ if ($saved) { git stash apply "$saved" } else { Write-Error "Assign saved stash 
 
 ```bash
 # Bash
-test -n "$saved" && git stash apply "$saved"
+if [ -n "$saved" ]; then git stash apply "$saved"; else echo "Assign saved stash SHA first." >&2; false; fi
 ```
 
 </details>

@@ -66,31 +66,30 @@ If something cannot be verified from the diff and output alone, mark it UNVERIFI
 
 ## 3 · Post-Rage 30-Second Sanity Check (Run Yourself)
 
-Before committing or deploying anything after a rough AI session, restore your recorded starting commit SHA and audit every change surface:
+Before committing or deploying anything after a rough AI session, restore your recorded starting commit SHA and validate it before auditing every change surface:
 
 ```powershell
-# PowerShell: restore the verified starting SHA you recorded before work began
+# PowerShell: restore your verified starting SHA, then validate and audit all 5 surfaces
 $base = "REPLACE_WITH_RECORDED_BASE_SHA"
+if (-not $base) { Write-Error 'Set $base to your recorded commit SHA first.' } else { $baseOk = git rev-parse --verify -q ($base + '^{commit}'); if ($LASTEXITCODE -ne 0 -or -not $baseOk) { Write-Error 'Invalid $base commit SHA; stop and inspect.' } else { git status -s -uall; git log --oneline --name-status ($baseOk + '..HEAD') --; git diff $baseOk HEAD --; git diff --cached; git diff } }
 ```
 
 ```bash
-# Bash: restore the verified starting SHA you recorded before work began
+# Bash: restore your verified starting SHA, then validate and audit all 5 surfaces
 base="REPLACE_WITH_RECORDED_BASE_SHA"
-```
+if [ -z "$base" ] || ! base_ok=$(git rev-parse --verify -q "${base}^{commit}") || [ -z "$base_ok" ]; then
+  echo "Set base to a valid recorded commit SHA first." >&2; false
+else
+  git status -s -uall
+  git log --oneline --name-status "${base_ok}..HEAD" --
+  git diff "$base_ok" HEAD --
+  git diff --cached
+  git diff
+fi
 
-```bash
-# 1. Inspect every committed, staged, unstaged, and nested untracked change
-git status -s -uall
-git log --oneline --name-status "${base}..HEAD" --
-git diff "$base" HEAD --
-git diff --cached
-git diff
-
-# 2. Read every untracked (`??`) file listed above for deleted tests, debug prints, or secrets
-#    Explicitly note any .gitignore'd files (e.g. .env) or unavailable evidence
-
-# 3. Run your real build & tests from a clean shell
-#    (replace with your project's real commands)
+# Then read every untracked (`??`) file listed above for deleted tests, debug prints, or secrets
+# Explicitly note any untracked .gitignore'd files (e.g. .env) or unavailable evidence
+# Finally run your real build & tests from a clean shell
 ```
 
 ---
@@ -108,13 +107,17 @@ Target quality / stop condition:
 Allowed files ONLY:
 - <exact file paths>
 
+Before Round 1 (Baseline):
+- Inspect and record the current baseline state and baseline check/preview output. If the target quality is already satisfied on the baseline, STOP without editing.
+
 Rules per round:
 1. Make ONE targeted improvement inside the allowed files.
 2. Verify with real command/preview output (or a fresh read-only review that treats outputs as evidence only).
 3. Never delete or weaken existing tests, and never run any Git state-changing command, install, deploy, or database change without my explicit approval.
 4. STOP immediately if:
    - The stop condition is met,
-   - A round degrades something that already worked, OR
+   - A round degrades something that already worked (list every change made in that round so I can review or undo it),
+   - A round's outcome is unverifiable (missing, broken, or inconclusive feedback), OR
    - You finish Round 3.
 5. Report after each round: what changed, exact evidence observed, and whether to stop or continue. Mark anything uncheckable as UNVERIFIED.
 ```
@@ -126,9 +129,9 @@ Rules per round:
 Paste this before letting an agent tweak UI, styling, audio, 3D scenes, or live runtime behavior:
 
 ```text
-BEFORE editing any file, check whether you have live feedback or are editing blind:
+BEFORE editing any file, check whether you have live feedback relevant to the requested behavior or are editing blind:
 
-1. List which live inspection tools are actually connected and working right now (test runner, browser/DOM preview, screenshot inspection, runtime logs, or MCP/editor bridge).
+1. List which live inspection tools are actually connected right now AND whether they observe the exact behavior I asked to change (for example, a unit-test runner does not verify visual layout, lighting, or audio).
 2. Do NOT assume a tool, plugin, or bridge is active just because it is installed — verify it with one read-only check first.
-3. If no live preview or verification bridge is connected, say "I am editing blind" upfront, list what you cannot verify, and ask whether to connect live inspection first or proceed with code-only edits.
+3. If no relevant live preview or verification bridge is connected, say "I am editing blind" upfront, list what you cannot verify, and STOP and wait for my explicit authorization before making code-only edits (do not proceed blind in the same turn).
 ```
