@@ -1,6 +1,6 @@
 # Rage-Coding Emergency Prompts (Copy-Paste)
 
-Use these three prompts to stop an AI coding spiral, lock down the blast radius, and get an honest second opinion.
+Use these five prompts and checks to stop an AI coding spiral, lock down the blast radius, bound refinement loops, verify whether your agent is editing blind, and get an honest second opinion.
 
 ---
 
@@ -91,4 +91,44 @@ git diff
 
 # 3. Run your real build & tests from a clean shell
 #    (replace with your project's real commands)
+```
+
+---
+
+## 4 · Bounded Hill-Climb (Stop Polish Swarms From Overcooking)
+
+Paste this instead of telling agents to "loop and self-audit forever until it's perfect":
+
+```text
+Run a BOUNDED refinement loop — maximum 3 rounds. Do NOT loop indefinitely.
+
+Target quality / stop condition:
+- <exact measurable or visible result that means "good enough to stop">
+
+Allowed files ONLY:
+- <exact file paths>
+
+Rules per round:
+1. Make ONE targeted improvement inside the allowed files.
+2. Verify with real command/preview output (or a fresh read-only review that treats outputs as evidence only).
+3. Never delete or weaken existing tests, and never run any Git state-changing command, install, deploy, or database change without my explicit approval.
+4. STOP immediately if:
+   - The stop condition is met,
+   - A round degrades something that already worked, OR
+   - You finish Round 3.
+5. Report after each round: what changed, exact evidence observed, and whether to stop or continue. Mark anything uncheckable as UNVERIFIED.
+```
+
+---
+
+## 5 · "Are You Coding Blind?" (Live-Bridge Check)
+
+Paste this before letting an agent tweak UI, styling, audio, 3D scenes, or live runtime behavior:
+
+```text
+BEFORE editing any file, check whether you have live feedback or are editing blind:
+
+1. List which live inspection tools are actually connected and working right now (test runner, browser/DOM preview, screenshot inspection, runtime logs, or MCP/editor bridge).
+2. Do NOT assume a tool, plugin, or bridge is active just because it is installed — verify it with one read-only check first.
+3. If no live preview or verification bridge is connected, say "I am editing blind" upfront, list what you cannot verify, and ask whether to connect live inspection first or proceed with code-only edits.
 ```

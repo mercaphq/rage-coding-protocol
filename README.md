@@ -6,13 +6,12 @@
 
 Yelling *"FIX IT OR YOU'RE FIRED"* at an AI swarm feels great — until three agents collide in the same repo, torch your token allowance, delete their own tests, and insist *"All fixed! ✨"*
 
-This is a free, copy-paste protocol for turning chaotic **rage-prompting** into software that actually ships. Keep the ruthless boss energy — just put a fence around the agents so they can't wreck your project or your bill. No install, no framework.
+This is a free skill + prompt kit for turning chaotic **rage-prompting** into software that ships. Keep the ruthless boss energy — just put a fence around the agents so they can't wreck your project or your bill. No framework, no lock-in.
 
 ## How to Use It (Right Now)
 
-1. **Hit Stop** on the agent swarm before it burns another stack of tokens.
-2. **Paste the containment prompt below** (or grab all 3 prompts in [`RAGE-RECOVERY-PROMPT.md`](./RAGE-RECOVERY-PROMPT.md)).
-3. **Check git before believing "All fixed!"** (expand the verified PowerShell & Bash commands below).
+- **Option 1 — Drop-in Skill:** Copy [`rage-coding-recovery/`](./rage-coding-recovery/SKILL.md) into your assistant's skills folder (`.agents/skills/`, `.claude/skills/`, etc.) so it knows how to hit the brake and audit git on command.
+- **Option 2 — Copy-Paste Prompts:** Hit **Stop** on the swarm, paste the containment prompt below (or grab all 5 prompts — including **Blind Roast**, **Bounded Hill-Climb**, and **"Are You Coding Blind?"** — in [`RAGE-RECOVERY-PROMPT.md`](./RAGE-RECOVERY-PROMPT.md)), then check git before trusting *"All fixed!"*.
 
 ```text
 STOP EDITING. We are switching to strict Rage-Coding recovery mode.
@@ -40,6 +39,7 @@ If you are unsure, say "unknown" instead of guessing.
 | **3** | **Prove-Red-First** | Trusting *"All fixed! ✨"* (or filming yourself on the floor to explain it again) | Demand one failing check *before* edits and the same check passing *after* — zero output means **unverified**, not fixed. |
 | **4** | **2-Strike Fire Rule** | Burning tokens on 12 angry retries in the same broken context | Two failed fixes in a row? **Fire the thread.** Save uncommitted work safely, open a fresh chat, and cut the task in half. |
 | **5** | **The Blind Roast** | Letting the model that broke it grade its own homework | Paste the diff + test output into a **rival model** in a fresh chat (redacted first) with zero lore and let it tear the patch apart. |
+
 <details>
 <summary><strong>Safe Git Baseline, 5-Surface Audit & Stash Recovery Commands (PowerShell + Bash)</strong></summary>
 
@@ -115,7 +115,7 @@ test -n "$saved" && git stash apply "$saved"
 
 ## Honest Limits
 
-- **A prompt is guidance, not a lock.** AI tools can still ignore instructions — always verify with the git checks and your own tests before shipping.
+- **A skill or prompt is guidance, not a lock.** AI tools can still ignore instructions — always verify with the git checks and your own tests before shipping.
 - **Not a replacement for backups or security review.** Always redact secrets and customer data before sharing diffs with a second AI.
 
 ---
@@ -124,4 +124,4 @@ test -n "$saved" && git stash apply "$saved"
 
 ## License
 
-Text © 2026 MERCAP, licensed under [CC BY 4.0](./LICENSE). The copy-paste prompts and shell commands are also dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): paste and adapt them anywhere, no credit needed. Provided as is, with no warranty. Read any command before you run it, and commit reviewed work first.
+Text © 2026 MERCAP, licensed under [CC BY 4.0](./LICENSE). The drop-in skill (`rage-coding-recovery/SKILL.md`), copy-paste prompts (`RAGE-RECOVERY-PROMPT.md`), and shell commands are also dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): copy and adapt them anywhere, no credit needed. Provided as is, with no warranty. Read any command before you run it, and commit reviewed work first.
