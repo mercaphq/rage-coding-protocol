@@ -1,16 +1,18 @@
 # The Official Rage-Coding Protocol
 
-> **Rage-Coding** — Minute 16 of vibe coding, right after the AI insists *"All fixed! ✨"* while quietly breaking 9 unrelated files and deleting your tests.
+> **Rage-Coding** *(verb)* — Skipping straight past polite "vibe coding" into yelling at AI agents like misbehaving employees: firing models mid-build, spinning up swarms that burn through your token budget, and still getting a cute mouse when you demanded a menacing boss rat.
 
 ## Why This Exists
 
-AI coding tools don't need hype or another framework — they need hard boundaries. This is a free, copy-paste survival checklist for turning AI coding spirals back into clean, verifiable fixes. No install required.
+Yelling *"FIX IT OR YOU'RE FIRED"* at an AI swarm feels great — until three agents collide in the same repo, torch your token allowance, delete their own tests, and insist *"All fixed! ✨"*
+
+This is a free, copy-paste protocol for turning chaotic **rage-prompting** into software that actually ships. Keep the ruthless boss energy — just put a fence around the agents so they can't wreck your project or your bill. No install, no framework.
 
 ## How to Use It (Right Now)
 
-1. **Hit Stop** on your AI tool — don't argue in a broken thread.
-2. **Paste the emergency reset prompt below** (or grab all 3 prompts in [`RAGE-RECOVERY-PROMPT.md`](./RAGE-RECOVERY-PROMPT.md)).
-3. **Check git before accepting anything** (expand the verified PowerShell & Bash commands below).
+1. **Hit Stop** on the agent swarm before it burns another stack of tokens.
+2. **Paste the containment prompt below** (or grab all 3 prompts in [`RAGE-RECOVERY-PROMPT.md`](./RAGE-RECOVERY-PROMPT.md)).
+3. **Check git before believing "All fixed!"** (expand the verified PowerShell & Bash commands below).
 
 ```text
 STOP EDITING. We are switching to strict Rage-Coding recovery mode.
@@ -29,16 +31,15 @@ STOP EDITING. We are switching to strict Rage-Coding recovery mode.
 If you are unsure, say "unknown" instead of guessing.
 ```
 
-## The 5 Rules
+## The 5 Rules of Controlled Rage-Coding
 
-| # | Rule | What To Do |
-| --- | --- | --- |
-| **1** | **Panic Brake** | Stop prompting. Audit all five git change surfaces against your recorded starting commit before editing again. |
-| **2** | **Blast-Radius Fence** | Name the exact 1–3 files allowed to change. If anything outside that list moved, set the attempt aside. |
-| **3** | **Prove-Red-First** | Demand one failing check *before* edits and the same check passing *after* — zero output means **unverified**, not fixed. |
-| **4** | **2-Strike Cap** | Same bug fails twice in a row? **STOP.** Save uncommitted work safely, open a fresh thread, and cut the task in half. |
-| **5** | **Blind Roast** | Paste the diff + command output into a **fresh chat** (ideally a second model, redacted first) with zero lore and ask what's broken. |
-
+| # | Rule | Instead of Chaos… | Do This |
+| --- | --- | --- | --- |
+| **1** | **Panic Brake** | Yelling louder in a poisoned thread while agents overwrite each other | Stop the run and audit all five git change surfaces against your recorded base commit before prompting again. |
+| **2** | **Blast-Radius Fence** | Letting an agent touch 14 unrelated files to tweak one feature | Name the exact 1–3 allowed files. If anything outside that list moved, set the whole attempt aside. |
+| **3** | **Prove-Red-First** | Trusting *"All fixed! ✨"* (or filming yourself on the floor to explain it again) | Demand one failing check *before* edits and the same check passing *after* — zero output means **unverified**, not fixed. |
+| **4** | **2-Strike Fire Rule** | Burning tokens on 12 angry retries in the same broken context | Two failed fixes in a row? **Fire the thread.** Save uncommitted work safely, open a fresh chat, and cut the task in half. |
+| **5** | **The Blind Roast** | Letting the model that broke it grade its own homework | Paste the diff + test output into a **rival model** in a fresh chat (redacted first) with zero lore and let it tear the patch apart. |
 <details>
 <summary><strong>Safe Git Baseline, 5-Surface Audit & Stash Recovery Commands (PowerShell + Bash)</strong></summary>
 
