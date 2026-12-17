@@ -95,15 +95,15 @@ fi
 ```
 
 ### Save a Verified Backup (Fail-Closed & Worktree-Safe)
-Git shares `refs/stash` across worktrees. Clear `$saved` / `saved` first, distinguish a missing `refs/stash` (`git show-ref` exit `1` inside a valid repo) from a lookup error, tag this attempt with a unique marker (`$mark` / `mark`), verify `git stash push` exits `0`, and assign `$saved` / `saved` **only** when `stash@{0}` is nonempty, differs from `$before` / `before`, and its commit subject ends with `": $mark"`. Note: `git stash` does **not** cover untracked ignored files or commits already made (`"${base}..HEAD"`).
+Git shares `refs/stash` across worktrees. Clear `$saved` / `saved` first, distinguish a missing `refs/stash` (`git show-ref --exists refs/stash` exit `2` inside a valid repo; require resolved stash on `0` and abort on any other exit) from a lookup error, tag this attempt with a unique marker (`$mark` / `mark`), verify `git stash push` exits `0`, and assign `$saved` / `saved` **only** when `stash@{0}` is nonempty, differs from `$before` / `before`, and its commit subject ends with `": $mark"`. Note: `git stash` does **not** cover untracked ignored files or commits already made (`"${base}..HEAD"`).
 
 ```powershell
 # PowerShell — Save and verify a NEW stash for this attempt (safe to paste line by line)
 $saved = $null; $before = $null; $lookupOk = $false; $pushed = 1; $candidate = $null; $candOk = $false; $msgOk = $false; $candMsg = $null
 $mark = "ai-spiral-" + [guid]::NewGuid().ToString("N")
-git show-ref --verify --quiet refs/stash
+git show-ref --exists refs/stash
 $refRc = $LASTEXITCODE
-if ($refRc -eq 0) { $before = git rev-parse --verify -q 'stash@{0}'; $lookupOk = ($LASTEXITCODE -eq 0 -and [bool]$before) } elseif ($refRc -eq 1) { git rev-parse --verify -q HEAD | Out-Null; $lookupOk = ($LASTEXITCODE -eq 0) }
+if ($refRc -eq 0) { $before = git rev-parse --verify -q 'stash@{0}'; $lookupOk = ($LASTEXITCODE -eq 0 -and [bool]$before) } elseif ($refRc -eq 2) { git rev-parse --verify -q HEAD | Out-Null; $lookupOk = ($LASTEXITCODE -eq 0) }
 if ($lookupOk) { git stash push --include-untracked -m "$mark"; $pushed = $LASTEXITCODE; if ($pushed -eq 0) { $candidate = git rev-parse --verify -q 'stash@{0}'; $candOk = ($LASTEXITCODE -eq 0 -and [bool]$candidate); if ($candOk) { $candMsg = git show -s --format=%s "$candidate"; $msgOk = ($LASTEXITCODE -eq 0) } } }
 if ($lookupOk -and $pushed -eq 0 -and $candOk -and $msgOk -and $candidate -ne $before -and $candMsg -and $candMsg.EndsWith(": $mark")) { $saved = $candidate; "Saved stash $saved" } else { Write-Error "No verified stash was created for this attempt; stop and inspect." }
 ```
@@ -112,10 +112,10 @@ if ($lookupOk -and $pushed -eq 0 -and $candOk -and $msgOk -and $candidate -ne $b
 # Bash — Save and verify a NEW stash for this attempt
 unset saved before candidate cand_msg
 mark="ai-spiral-$(date -u +%Y%m%dT%H%M%SZ)-$$-$RANDOM"
-ref_rc=0; git show-ref --verify --quiet refs/stash || ref_rc=$?
+ref_rc=0; git show-ref --exists refs/stash || ref_rc=$?
 if [ "$ref_rc" -eq 0 ]; then
   before=$(git rev-parse --verify -q 'stash@{0}') && test -n "$before"
-elif [ "$ref_rc" -eq 1 ]; then
+elif [ "$ref_rc" -eq 2 ]; then
   git rev-parse --verify -q HEAD >/dev/null && before=""
 else
   false
